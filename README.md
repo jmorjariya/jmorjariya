@@ -32,9 +32,9 @@ Connect, discover services, and this is what you'd find:
 
 | Project | What it is | Language | Updated |
 |:--|:--|:--|:--|
-| [BleExplorer](https://github.com/jmorjariya/BleExplorer) ⭐&nbsp;4 | Scan, connect to and explore Bluetooth LE devices, with a Nordic UART terminal and DFU firmware updates | Kotlin | Dec&nbsp;2026 |
-| [FoldableUi](https://github.com/jmorjariya/FoldableUi) ⭐&nbsp;2 | Orime, an origami-style Jetpack Compose showcase: 14 screens that adapt to phones and foldables | Kotlin | Dec&nbsp;2026 |
-| [QRCode](https://github.com/jmorjariya/QRCode) | QR code and barcode scanner built with Jetpack Compose, CameraX and ML Kit | Kotlin | Jul&nbsp;2026 |
+| [BleExplorer](https://github.com/jmorjariya/BleExplorer) ⭐ 4 |  | Kotlin | Dec 2026 |
+| [FoldableUi](https://github.com/jmorjariya/FoldableUi) ⭐ 2 |  | Kotlin | Dec 2026 |
+| [QRCode](https://github.com/jmorjariya/QRCode) ⭐ 1 |  | Kotlin | Jul 2026 |
 
 <!-- PROJECTS:END -->
 
