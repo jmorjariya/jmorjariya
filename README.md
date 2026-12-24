@@ -29,6 +29,13 @@ Connect, discover services, and this is what you'd find:
 ## Latest projects
 
 <!-- PROJECTS:START -->
+
+| Project | What it is | Language | Updated |
+|:--|:--|:--|:--|
+| [BleExplorer](https://github.com/jmorjariya/BleExplorer) ⭐ 4 |  | Kotlin | Dec 2026 |
+| [FoldableUi](https://github.com/jmorjariya/FoldableUi) ⭐ 2 |  | Kotlin | Dec 2026 |
+| [QRCode](https://github.com/jmorjariya/QRCode) |  | Kotlin | Jul 2026 |
+
 <!-- PROJECTS:END -->
 
 Everything I've made public is in my [repositories](https://github.com/jmorjariya?tab=repositories).
@@ -139,8 +146,8 @@ Going deeper? Start with the [Android BLE guide](https://developer.android.com/g
 ## On GitHub
 
 <p>
-  <img height="165" alt="GitHub stats" src="https://github-readme-stats.shion.dev/api?username=jmorjariya&theme=transparent&hide_border=true&show_icons=true">
-  <img height="165" alt="Most used languages" src="https://github-readme-stats.shion.dev/api/top-langs/?username=jmorjariya&theme=transparent&hide_border=true&layout=compact">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/jmorjariya/jmorjariya/main/assets/stats-dark.svg"><img height="165" alt="GitHub stats" src="https://raw.githubusercontent.com/jmorjariya/jmorjariya/main/assets/stats-light.svg"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/jmorjariya/jmorjariya/main/assets/languages-dark.svg"><img height="165" alt="Most used languages" src="https://raw.githubusercontent.com/jmorjariya/jmorjariya/main/assets/languages-light.svg"></picture>
   <img height="165" alt="Contribution streak" src="https://streak-stats.demolab.com/?user=jmorjariya&theme=transparent&hide_border=true">
   <img height="165" alt="Repositories I contribute to most" src="https://github-contributor-stats.vercel.app/api?username=jmorjariya&limit=5&theme=transparent&hide_border=true&combine_all_yearly_contributions=true">
 </p>
