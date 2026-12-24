@@ -71,69 +71,120 @@ jobs:
           path: assets/languages-light.svg
           fail_on_error: "true"
 
-      - name: Cards and project list
+      - name: Contributions card and project list
         shell: python3 {0}
         env:
           GH_TOKEN: ${{ github.token }}
           SHOW: "6" # how many projects to list
         run: |
-          import json, os, pathlib, re, urllib.error, urllib.request
+          import collections, html, json, os, pathlib, re, urllib.request
           from datetime import datetime
+
+          # Shown until a repository has its own description on GitHub (repository page > About > gear icon)
+          DESCRIPTIONS = {
+              "BleExplorer": "Scan, connect to and explore Bluetooth LE devices, with a Nordic UART terminal and DFU firmware updates",
+              "FoldableUi": "Orime, an origami-style Jetpack Compose showcase: 14 screens that adapt to phones and foldables",
+              "QRCode": "QR code and barcode scanner built with Jetpack Compose, CameraX and ML Kit",
+          }
 
           repo = os.environ["GITHUB_REPOSITORY"]
           owner = repo.split("/")[0]
           readme = pathlib.Path("README.md")
           text = readme.read_text(encoding="utf-8")
 
-          # Cards: make a brighter copy for dark mode, then show these instead of the
-          # ones from the outside stats service, which is often unavailable.
-          raw = f"https://raw.githubusercontent.com/{repo}/main/assets"
-          service = r"https://github-readme-stats\.shion\.dev/api"
-          brighter = {"#006AFF": "#58A6FF", "#0579C3": "#4DB5F0", "#417E87": "#A9C7CC"}
-          for card, label, address in [
-              ("stats", "GitHub stats", service + r"\?"),
-              ("languages", "Most used languages", service + "/top-langs"),
-          ]:
-              light = pathlib.Path(f"assets/{card}-light.svg")
-              if not light.exists():
-                  continue
-              svg = light.read_text(encoding="utf-8")
-              for colour, bright in brighter.items():
-                  svg = re.sub(colour, bright, svg, flags=re.I)
-              pathlib.Path(f"assets/{card}-dark.svg").write_text(svg, encoding="utf-8")
-              picture = (
-                  f'<picture><source media="(prefers-color-scheme: dark)" srcset="{raw}/{card}-dark.svg">'
-                  f'<img height="165" alt="{label}" src="{raw}/{card}-light.svg"></picture>'
+
+          def github(url, body=None):
+              request = urllib.request.Request(
+                  url,
+                  data=json.dumps(body).encode() if body else None,
+                  headers={"Authorization": f"Bearer {os.environ['GH_TOKEN']}"},
               )
-              text = re.sub(rf"<img [^>]*{address}[^>]*>", picture, text)
-
-
-          def cell(value):
-              return " ".join((value or "").split()).replace("|", "\\|")
-
-
-          # Projects: newest public ones, without forks, archived repositories or this one.
-          request = urllib.request.Request(
-              f"{os.environ['GITHUB_API_URL']}/users/{owner}/repos?sort=pushed&per_page=100",
-              headers={"Authorization": f"Bearer {os.environ['GH_TOKEN']}"},
-          )
-          try:
               with urllib.request.urlopen(request) as response:
-                  repos = json.load(response)
-          except urllib.error.URLError as error:
-              print(f"::warning::Project list not updated: {error}")
-          else:
+                  return json.load(response)
+
+
+          def profile(fields):
+              query = f"query($who: String!) {{ user(login: $who) {{ {fields} }} }}"
+              result = github(os.environ["GITHUB_GRAPHQL_URL"], {"query": query, "variables": {"who": owner}})
+              if result.get("errors"):
+                  raise RuntimeError(result["errors"][0]["message"])
+              return result["data"]["user"]
+
+
+          def draw_contributions():
+              """My commits per public repository, over all years."""
+              years = profile("contributionsCollection { contributionYears }")["contributionsCollection"]["contributionYears"]
+              by_year = " ".join(
+                  f'y{y}: contributionsCollection(from: "{y}-01-01T00:00:00Z", to: "{y}-12-31T23:59:59Z") '
+                  "{ commitContributionsByRepository(maxRepositories: 100) "
+                  "{ repository { nameWithOwner isPrivate } contributions { totalCount } } }"
+                  for y in years
+              )
+              commits = collections.Counter()
+              for year in profile(by_year).values():
+                  for entry in year["commitContributionsByRepository"]:
+                      name = entry["repository"]["nameWithOwner"]
+                      if not entry["repository"]["isPrivate"] and name.lower() != repo.lower():
+                          commits[name.removeprefix(f"{owner}/")] += entry["contributions"]["totalCount"]
+              top = commits.most_common(5)
+              gap = min(36, 125 / len(top))
+              rows = ""
+              for i, (name, count) in enumerate(top):
+                  y = round(74 + i * gap)
+                  name = html.escape(name if len(name) < 24 else name[:22] + "…")
+                  bar = max(8, round(120 * count / top[0][1]))
+                  rows += (
+                      f'<text x="25" y="{y}">{name}</text>'
+                      f'<rect x="230" y="{y - 9}" width="120" height="8" rx="4" fill="#006AFF" opacity=".2"/>'
+                      f'<rect x="230" y="{y - 9}" width="{bar}" height="8" rx="4" fill="#006AFF"/>'
+                      f'<text x="470" y="{y}" text-anchor="end">{count:,} commit{"s" if count > 1 else ""}</text>\n'
+                  )
+              pathlib.Path("assets/contributions-light.svg").write_text(
+                  '<svg xmlns="http://www.w3.org/2000/svg" width="495" height="195" viewBox="0 0 495 195" role="img">\n'
+                  "<title>Top contributed repositories</title>\n"
+                  "<style>text{font:600 14px 'Segoe UI',Ubuntu,sans-serif;fill:#417E87}.title{font-size:18px;fill:#006AFF}</style>\n"
+                  f'<text class="title" x="25" y="35">Top Contributed Repositories</text>\n{rows}</svg>\n',
+                  encoding="utf-8",
+              )
+
+
+          def show_cards():
+              """Make a brighter copy of each card for dark mode, and use them instead of outside services."""
+              global text
+              raw = f"https://raw.githubusercontent.com/{repo}/main/assets"
+              brighter = {"#006AFF": "#58A6FF", "#0579C3": "#4DB5F0", "#417E87": "#A9C7CC"}
+              for card, label, outside in [
+                  ("stats", "GitHub stats", r"github-readme-stats\.shion\.dev/api\?"),
+                  ("languages", "Most used languages", r"github-readme-stats\.shion\.dev/api/top-langs"),
+                  ("contributions", "Repositories I contribute to most", r"github-contributor-stats\.vercel\.app/api"),
+              ]:
+                  light = pathlib.Path(f"assets/{card}-light.svg")
+                  if light.exists():
+                      svg = light.read_text(encoding="utf-8")
+                      for colour, bright in brighter.items():
+                          svg = re.sub(colour, bright, svg, flags=re.I)
+                      pathlib.Path(f"assets/{card}-dark.svg").write_text(svg, encoding="utf-8")
+                      picture = (
+                          f'<picture><source media="(prefers-color-scheme: dark)" srcset="{raw}/{card}-dark.svg">'
+                          f'<img height="165" alt="{label}" src="{raw}/{card}-light.svg"></picture>'
+                      )
+                      text = re.sub(rf"<img [^>]*https://{outside}[^>]*>", picture, text)
+
+
+          def list_projects():
+              """Newest public projects, without forks, archived repositories or this one."""
+              global text
               projects = [
-                  r for r in repos if not (r["fork"] or r["archived"] or r["full_name"].lower() == repo.lower())
+                  r
+                  for r in github(f"{os.environ['GITHUB_API_URL']}/users/{owner}/repos?sort=pushed&per_page=100")
+                  if not (r["fork"] or r["archived"] or r["full_name"].lower() == repo.lower())
               ][: int(os.environ["SHOW"])]
               table = ["| Project | What it is | Language | Updated |", "|:--|:--|:--|:--|"]
               for r in projects:
-                  stars = f" ⭐ {r['stargazers_count']}" if r["stargazers_count"] else ""
+                  stars = f" ⭐&nbsp;{r['stargazers_count']}" if r["stargazers_count"] else ""
+                  about = " ".join((r["description"] or DESCRIPTIONS.get(r["name"], "")).split()).replace("|", "\\|")
                   pushed = datetime.strptime(r["pushed_at"] or r["created_at"], "%Y-%m-%dT%H:%M:%SZ")
-                  table.append(
-                      f"| [{r['name']}]({r['html_url']}){stars} | {cell(r['description'])} "
-                      f"| {r['language'] or ''} | {pushed:%b %Y} |"
-                  )
+                  table.append(f"| [{r['name']}]({r['html_url']}){stars} | {about} | {r['language'] or ''} | {pushed:%b&nbsp;%Y} |")
               block = "\n\n" + "\n".join(table) + "\n\n" if projects else "\n"
               text = re.sub(
                   r"(<!-- PROJECTS:START -->).*?(<!-- PROJECTS:END -->)",
@@ -141,8 +192,14 @@ jobs:
                   text,
                   flags=re.S,
               )
-              print(f"Listed {len(projects)} projects")
 
+
+          for part in (draw_contributions, show_cards, list_projects):
+              try:
+                  part()
+                  print(f"{part.__name__}: done")
+              except Exception as error:  # one part failing must not stop the others
+                  print(f"::warning::{part.__name__} skipped: {error!r}")
           readme.write_text(text, encoding="utf-8")
 
       - name: Save
