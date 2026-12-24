@@ -1,0 +1,156 @@
+name: Profile
+
+# Builds everything README.md shows: the header, the stats cards and the list of latest projects.
+# Runs when README.md or this file changes, once a day, and by hand from the Actions tab.
+
+on:
+  push:
+    branches: [main]
+    paths: [README.md, .github/workflows/profile.yml]
+  schedule:
+    - cron: "23 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: profile
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # Drawn once. Delete the two header files to get them back as they were.
+      - name: Header
+        run: |
+          mkdir -p assets
+          [ -f assets/header-light.svg ] || cat > assets/header-light.svg <<'SVG'
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 240" role="img" aria-labelledby="t">
+          <title id="t">Jay Morjariya, signed by a heart-rate trace</title>
+          <!-- Lettering uses the Hershey single-stroke fonts, created by Dr. A. V. Hershey at the U.S. National Bureau of Standards. -->
+          <style>@keyframes lead{0%{stroke-dasharray:1 3;stroke-dashoffset:1.01}29.5%{stroke-dashoffset:.9}43.2%{stroke-dashoffset:.8}51.8%{stroke-dashoffset:.3}54.5%{stroke-dashoffset:.2}86.4%{stroke-dashoffset:.1}100%{stroke-dasharray:1 3;stroke-dashoffset:0}}@keyframes pen{0%{stroke-dasharray:1 3;stroke-dashoffset:1.01}100%{stroke-dasharray:1 3;stroke-dashoffset:0}}@keyframes tail{0%{stroke-dasharray:1 3;stroke-dashoffset:1.01}18.6%{stroke-dashoffset:.7}36%{stroke-dashoffset:.6}44.1%{stroke-dashoffset:.3}46.6%{stroke-dashoffset:.2}76.3%{stroke-dashoffset:.1}100%{stroke-dasharray:1 3;stroke-dashoffset:0}}@media(prefers-reduced-motion:reduce){.pen path{animation:none!important}}</style>
+          <defs>
+          <pattern id="mm" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M8 0H0V8" fill="none" stroke="#FBE0DB"/></pattern>
+          <pattern id="cm" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="url(#mm)"/><path d="M40 0H0V40" fill="none" stroke="#F1B5AB" stroke-width="1.8"/></pattern>
+          </defs>
+          <rect x=".9" y=".9" width="1198.2" height="238.2" rx="8" fill="#FFF5F3"/>
+          <rect x=".9" y=".9" width="1198.2" height="238.2" rx="8" fill="url(#cm)" stroke="#F1B5AB" stroke-width="1.8"/>
+          <g class="pen" fill="none" stroke="#1B2F8A" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round">
+          <path pathLength="1" d="M-8 152h52c8 0 7-13 13-13c6 0 5 13 13 13h12l5 9l9-117l10 138l6-30c12-1 16-3 24-14c9-14 19-16 26-2c5 11 10 16 20 16h30" style="animation:lead 0.67s linear 0.35s backwards"/>
+          <path pathLength="1" d="M277.5 164.5c-13.9-19.9-18.9-35.5-20.8-59.6c-.6-7.6-.9-15.4.2-23c.8-5.2 2.4-10.8 6.8-14c3.8-2.7 9.4-3.8 13.6-1.6c3.5 1.9 5.5 5.6 6.7 9.2c7.2 21.8-8.6 58.1-15.7 79.3c-3 9-10.2 33.6-14.6 40.1c-2.1 3-5.6 5.8-9.5 4.6c-3.3-1-3.9-5.5-3.8-8.4c.2-5.5 2.5-11 5-15.8c10.7-19.8 29.6-28.6 48.7-38.2" style="animation:pen 0.24s linear 1.07s backwards"/>
+          <path pathLength="1" d="M331.4 127.1c-1.4-2.7-2.7-5.5-4.9-7.7c-13-12.8-34.8 2.8-31.9 19.2c.6 3.5 2.3 6.7 4.9 9.1c4 3.6 9.8 4.8 15 3.7c3.2-.7 6.2-2.3 8.4-4.7c5.7-6.4 9.9-23.5 12.7-32c-1.6 7.2-9.6 33.7 1.6 36c14.2 2.8 26.7-26 31.6-36.1c-2.9 8.1-8 19.3-8 27.7c0 3.4 1.3 6.8 4.5 8.3c11.8 5.9 26.4-12.6 31.1-21.4c2.5-4.6 4.1-9.6 5.6-14.6c-4.8 14.7-21.2 69-26.9 78.6c-3 5.1-10.1 10.4-13.4 3.4c-1.1-2.3-1.1-4.9-.8-7.5c.7-5.1 2.7-10.2 5.8-14.3c10.5-14.1 26.1-18.6 39.5-28.2c6.2-4.4 11.3-9.9 16.6-15.4" style="animation:pen 0.34s linear 1.35s backwards"/>
+          <path pathLength="1" d="M480.8 93.9c-2.6-1.4-5.3-2.6-7.4-4.7c-10.7-10.6 1.2-28.4 14.9-22.4c4.9 2.1 7.9 6.8 8.7 11.9c2.2 13.6-11.7 58-16.2 73.3c2.4-8.5 4.6-17.1 7.3-25.5c4-12.9 14.3-43.5 22.4-53.3c4.2-5 10.9-9 17.7-7c6 1.7 9.6 7.1 10.4 13.1c1.9 13.4-11.9 57.6-16.2 72.7c6.2-22.7 14.7-52.7 25.9-73.2c3-5.4 7.2-10.3 13.1-12.3c4.4-1.6 9.3-.8 13 2.1c19.3 15.3-15.9 67.7-4.1 80c1.8 2 4 2.5 6.7 2.2c9.2-1.3 15.5-12.5 20-19.6" style="animation:pen 0.38s linear 1.74s backwards"/>
+          <path pathLength="1" d="M622 114.6c-3 .1-5.9.2-8.8.9c-7.9 2.1-14.4 9-15.7 17.1c-.6 4.1.1 8.4 2.3 11.9c10.1 16.2 36.5 3.2 34.2-15.5c-.5-4.2-2.5-8.8-6.2-11.1c-2.4-1.4-4.9-1.9-7.2-.1c-1.8 1.3-2.3 3.3-2.5 5.4c-.1 2.2.4 4.6 1.3 6.7c5.7 13.5 24.6 11.7 33.7 3c6.4-6.2 10.6-14.6 14.5-22.4l0 8.3c2.8-.1 5.8-.4 8.5.2c2.6.5 4.8 1.6 6.3 3.8c5.3 8-6 20.5.9 26.6c1.9 1.7 4.9 1.7 7.2 1c6.7-2 11.4-8 15.1-13.7c4.6-7 8.2-14.6 11.8-22.1c-4.8 14.7-21.2 69-26.9 78.6c-3 5.1-10.1 10.4-13.4 3.4c-1.1-2.3-1.1-4.9-.8-7.5c.7-5.1 2.7-10.2 5.8-14.3c10.5-14.1 26.1-18.6 39.5-28.2c6.2-4.4 11.3-9.9 16.6-15.4" style="animation:pen 0.33s linear 2.17s backwards"/>
+          <path pathLength="1" d="M724.0 95.6h.2" stroke-width="8.3" style="animation:pen .04s linear 2.60s backwards"/>
+          <path pathLength="1" d="M775.5 127.1c-1.4-2.7-2.7-5.5-4.9-7.7c-13.1-12.8-34.8 2.8-31.9 19.2c.6 3.5 2.2 6.7 4.8 9.1c4 3.6 9.8 4.8 15 3.7c3.2-.7 6.2-2.3 8.4-4.7c5.8-6.4 10-23.5 12.8-32c-1.7 7.4-9.3 32.8 1.1 35.8c10.3 3 19.5-12.7 24.1-19.7c4.4-6.6 8.5-13.2 12.1-20.3l0 8.3c2.8-.1 5.8-.4 8.5.2c2.6.5 4.8 1.6 6.3 3.8c5.3 8-6 20.5.9 26.6c1.9 1.7 4.9 1.7 7.2 1c6.7-2 11.4-8 15.1-13.7c4.6-7 8.2-14.6 11.8-22.1c-1.3 3.6-2.6 7.1-3.8 10.7c-2.3 6.2-8.6 21.8.6 25.1c1.9.7 3.8.5 5.7-.1c12.3-3.7 21.3-24.9 26.5-35.7c-2.8 8.1-8 19.3-8 27.7c0 3.4 1.4 6.8 4.5 8.3c11.9 5.9 26.4-12.6 31.2-21.4c2.5-4.6 4-9.6 5.5-14.6c-4.8 14.7-21.2 69-26.8 78.6c-3 5.1-10.2 10.4-13.5 3.4c-1.1-2.3-1.1-4.9-.8-7.5c.7-5.1 2.8-10.2 5.9-14.3c10.5-14.1 26-18.6 39.4-28.2c6.2-4.4 11.4-9.9 16.6-15.4" style="animation:pen 0.47s linear 2.67s backwards"/>
+          <path pathLength="1" d="M873.4 95.6h.2" stroke-width="8.3" style="animation:pen .04s linear 3.24s backwards"/>
+          <path pathLength="1" d="M987.2 127.1c-1.5-2.7-2.8-5.5-5-7.7c-13-12.8-34.8 2.8-31.9 19.2c.6 3.5 2.3 6.7 4.9 9.1c4 3.6 9.8 4.8 15 3.7c3.2-.7 6.2-2.3 8.4-4.7c5.7-6.4 9.9-23.5 12.7-32c-1.9 8.6-5.3 20-4.1 28.8c.4 2.9 1.9 5.7 4.8 6.9c10.1 3.8 19.8-12.4 24.2-19.2c7-8.9 13 20.8 24 20.8h12l5 9l9-117l10 138l6-30c12-1 16-3 24-14c9-14 19-16 26-2c5 11 10 16 20 16h55.8" style="animation:tail 0.71s linear 3.31s backwards"/>
+          </g>
+          </svg>
+          SVG
+          [ -f assets/header-dark.svg ] || sed -e 's/#FFF5F3/#33121D/g' -e 's/#FBE0DB/#421A28/g' -e 's/#F1B5AB/#6A2E40/g' -e 's/#1B2F8A/#D3DEFF/g' assets/header-light.svg > assets/header-dark.svg
+
+      # From here on, if GitHub refuses one part today, the rest still updates and the last good version stays.
+      - name: Stats card
+        continue-on-error: true
+        uses: stats-organization/github-readme-stats-action@v2
+        with:
+          card: stats
+          options: username=${{ github.repository_owner }}&theme=transparent&hide_border=true&show_icons=true&disable_animations=true
+          path: assets/stats-light.svg
+          fail_on_error: "true"
+
+      - name: Languages card
+        continue-on-error: true
+        uses: stats-organization/github-readme-stats-action@v2
+        with:
+          card: top-langs
+          options: username=${{ github.repository_owner }}&theme=transparent&hide_border=true&layout=compact&disable_animations=true
+          path: assets/languages-light.svg
+          fail_on_error: "true"
+
+      - name: Cards and project list
+        shell: python3 {0}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHOW: "6" # how many projects to list
+        run: |
+          import json, os, pathlib, re, urllib.error, urllib.request
+          from datetime import datetime
+
+          repo = os.environ["GITHUB_REPOSITORY"]
+          owner = repo.split("/")[0]
+          readme = pathlib.Path("README.md")
+          text = readme.read_text(encoding="utf-8")
+
+          # Cards: make a brighter copy for dark mode, then show these instead of the
+          # ones from the outside stats service, which is often unavailable.
+          raw = f"https://raw.githubusercontent.com/{repo}/main/assets"
+          service = r"https://github-readme-stats\.shion\.dev/api"
+          brighter = {"#006AFF": "#58A6FF", "#0579C3": "#4DB5F0", "#417E87": "#A9C7CC"}
+          for card, label, address in [
+              ("stats", "GitHub stats", service + r"\?"),
+              ("languages", "Most used languages", service + "/top-langs"),
+          ]:
+              light = pathlib.Path(f"assets/{card}-light.svg")
+              if not light.exists():
+                  continue
+              svg = light.read_text(encoding="utf-8")
+              for colour, bright in brighter.items():
+                  svg = re.sub(colour, bright, svg, flags=re.I)
+              pathlib.Path(f"assets/{card}-dark.svg").write_text(svg, encoding="utf-8")
+              picture = (
+                  f'<picture><source media="(prefers-color-scheme: dark)" srcset="{raw}/{card}-dark.svg">'
+                  f'<img height="165" alt="{label}" src="{raw}/{card}-light.svg"></picture>'
+              )
+              text = re.sub(rf"<img [^>]*{address}[^>]*>", picture, text)
+
+
+          def cell(value):
+              return " ".join((value or "").split()).replace("|", "\\|")
+
+
+          # Projects: newest public ones, without forks, archived repositories or this one.
+          request = urllib.request.Request(
+              f"{os.environ['GITHUB_API_URL']}/users/{owner}/repos?sort=pushed&per_page=100",
+              headers={"Authorization": f"Bearer {os.environ['GH_TOKEN']}"},
+          )
+          try:
+              with urllib.request.urlopen(request) as response:
+                  repos = json.load(response)
+          except urllib.error.URLError as error:
+              print(f"::warning::Project list not updated: {error}")
+          else:
+              projects = [
+                  r for r in repos if not (r["fork"] or r["archived"] or r["full_name"].lower() == repo.lower())
+              ][: int(os.environ["SHOW"])]
+              table = ["| Project | What it is | Language | Updated |", "|:--|:--|:--|:--|"]
+              for r in projects:
+                  stars = f" ⭐ {r['stargazers_count']}" if r["stargazers_count"] else ""
+                  pushed = datetime.strptime(r["pushed_at"] or r["created_at"], "%Y-%m-%dT%H:%M:%SZ")
+                  table.append(
+                      f"| [{r['name']}]({r['html_url']}){stars} | {cell(r['description'])} "
+                      f"| {r['language'] or ''} | {pushed:%b %Y} |"
+                  )
+              block = "\n\n" + "\n".join(table) + "\n\n" if projects else "\n"
+              text = re.sub(
+                  r"(<!-- PROJECTS:START -->).*?(<!-- PROJECTS:END -->)",
+                  lambda m: m[1] + block + m[2],
+                  text,
+                  flags=re.S,
+              )
+              print(f"Listed {len(projects)} projects")
+
+          readme.write_text(text, encoding="utf-8")
+
+      - name: Save
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md assets
+          git diff --cached --quiet && echo "Nothing changed" && exit 0
+          git commit -m "Update profile"
+          git pull --rebase
+          git push
