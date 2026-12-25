@@ -3,6 +3,6 @@
 <style>text{font:600 14px 'Segoe UI',Ubuntu,sans-serif;fill:#417E87}.title{font-size:18px;fill:#006AFF}</style>
 <text class="title" x="25" y="35">Top Contributed Repositories</text>
 <text x="25" y="74">FoldableUi</text><rect x="230" y="65" width="120" height="8" rx="4" fill="#006AFF" opacity=".2"/><rect x="230" y="65" width="120" height="8" rx="4" fill="#006AFF"/><text x="470" y="74" text-anchor="end">21 commits</text>
-<text x="25" y="110">BleExplorer</text><rect x="230" y="101" width="120" height="8" rx="4" fill="#006AFF" opacity=".2"/><rect x="230" y="101" width="29" height="8" rx="4" fill="#006AFF"/><text x="470" y="110" text-anchor="end">5 commits</text>
+<text x="25" y="110">BleExplorer</text><rect x="230" y="101" width="120" height="8" rx="4" fill="#006AFF" opacity=".2"/><rect x="230" y="101" width="86" height="8" rx="4" fill="#006AFF"/><text x="470" y="110" text-anchor="end">15 commits</text>
 <text x="25" y="146">QRCode</text><rect x="230" y="137" width="120" height="8" rx="4" fill="#006AFF" opacity=".2"/><rect x="230" y="137" width="8" height="8" rx="4" fill="#006AFF"/><text x="470" y="146" text-anchor="end">1 commit</text>
 </svg>
